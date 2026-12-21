@@ -35,9 +35,10 @@ export async function init(options: {
   ipcMain = new IpcMain(host);
 
   // Find the host binary
+  const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const hostPath =
     options.hostPath ??
-    path.join(process.cwd(), "build", "host", "WebViewHost.exe");
+    path.join(packageRoot, "build", "host", "WebViewHost.exe");
 
   await host.start(hostPath);
   initialized = true;

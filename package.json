@@ -22,7 +22,7 @@
   "scripts": {
     "build": "bun run build:host && bun run build:js",
     "build:host": "cd host && dotnet publish -c Release -o ../build/host --nologo",
-    "build:js": "bun build --outdir ./dist --target bun ./src/index.ts",
+    "build:js": "bun build --outdir ./dist --target bun ./src/index.ts && bun x tsc --project tsconfig.build.json",
     "demo": "bun run demo/main.ts",
     "prepublishOnly": "bun run build",
     "prepack": "bun run build"

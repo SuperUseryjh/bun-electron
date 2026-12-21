@@ -151,10 +151,9 @@ ipcMain.on("channel-name", (event, data) => {
   event.sender.send("reply-channel", { result: "ok" });
 });
 
-// Handle with async response
+// Register a request/response handler
 ipcMain.handle("fetch-data", async (event, query) => {
-  const result = await fetchData(query);
-  return result;
+  return await fetchData(query);
 });
 ```
 
@@ -164,10 +163,13 @@ ipcMain.handle("fetch-data", async (event, query) => {
 // Send message to main process
 window.bunElectron.send("channel-name", { data: "hello" });
 
-// Listen for messages from main process
+// Listen for one-way messages from main process
 window.bunElectron.on("reply-channel", (data) => {
   console.log("Reply:", data);
 });
+
+// Invoke a main-process handler and receive its return value
+const result = await window.bunElectron.invoke("fetch-data", { query: "hello" });
 ```
 
 ### WebContents
@@ -204,7 +206,7 @@ Host → Bun: {"event":"ipc_message","window_id":"abc123","channel":"my-event","
 
 ### Static File Serving
 
-When you call `win.loadFile("path/to/file.html")`, Bun automatically starts a local HTTP server to serve the file and navigates the WebView2 to that URL. This enables:
+When you call `win.loadFile("path/to/file.html")`, Bun starts a loopback-only HTTP server for that file's directory and navigates the WebView2 to it. Requests are constrained to that directory. This enables:
 
 - Loading local HTML/CSS/JS files
 - SPA routing (fallback to index.html)
@@ -251,6 +253,8 @@ This is a proof-of-concept. Current limitations:
 - **No tray icon** (can be added via WinForms)
 - **No multi-window IPC sync** (basic implementation)
 - **No Node.js integration in renderer** (pure browser environment)
+- The IPC bridge is accepted only from the origin loaded by the main process. Treat any remote origin you load as trusted application code; do not expose sensitive IPC handlers to untrusted pages.
+- The framework currently requires the .NET 9 Windows Desktop Runtime on end-user machines because the host is framework-dependent.
 
 ## Roadmap
 

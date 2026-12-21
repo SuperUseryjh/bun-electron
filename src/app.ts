@@ -5,6 +5,7 @@
 
 import { EventEmitter } from "events";
 import { HostManager } from "./host-manager";
+import { stopStaticServers } from "./browser-window";
 
 export class App extends EventEmitter {
   private host: HostManager;
@@ -30,6 +31,7 @@ export class App extends EventEmitter {
     });
 
     host.on("exited", (code: number) => {
+      stopStaticServers();
       this.emit("quit", code);
     });
   }
@@ -51,7 +53,7 @@ export class App extends EventEmitter {
    */
   async quit(): Promise<void> {
     await this.host.stop();
-    process.exit(0);
+    stopStaticServers();
   }
 
   get isReady(): boolean {
